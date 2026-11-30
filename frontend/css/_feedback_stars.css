@@ -1,0 +1,6 @@
+.feedback-stars{display:flex;gap:10px;justify-content:center;align-items:center;margin:14px 0}
+.feedback-stars .star-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--border-subtle);background:rgba(255,255,255,0.04);color:var(--gold);font-size:1.4rem;cursor:pointer;transition:var(--transition);display:flex;align-items:center;justify-content:center;user-select:none}
+.feedback-stars .star-btn:hover{transform:translateY(-2px);background:rgba(232,184,75,0.12);border-color:var(--gold)}
+.feedback-stars .star-btn.selected{background:rgba(232,184,75,0.18);border-color:var(--gold);box-shadow:0 10px 26px rgba(232,184,75,0.18)}
+#feedback-selected-text{font-size:1rem}
+

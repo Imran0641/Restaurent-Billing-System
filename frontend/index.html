@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlatePay System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/_feedback_stars.css">
+  <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     GLOBAL NAV
+══════════════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="navbar-brand" data-page="user-page" onclick="Pages.show('user-page')">
+    <div class="brand-icon">🍽️</div>
+    <div>
+      <span class="brand-name">PlatePay</span>
+      <span class="brand-sub">Restaurant Billing</span>
+    </div>
+  </div>
+  <div class="nav-modules">
+    <button class="nav-btn active" data-page="user-page">
+      <span class="icon">🪑</span> Dining
+    </button>
+    <button class="nav-btn staff-only" data-page="cashier-page" style="display:none">
+      <span class="icon">💰</span> Cashier
+    </button>
+    <button class="nav-btn staff-only" data-page="admin-page" style="display:none">
+      <span class="icon">⚙️</span> Admin
+    </button>
+    <button class="nav-btn" id="staff-access-btn" onclick="showStaffAccessMenu(this)" title="Staff Login">
+      <span class="icon">🔑</span> Staff
+    </button>
+  </div>
+</nav>
+
+<!-- ── Toast Container ── -->
+<div id="toast-container"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 1: USER / DINING MODULE
+══════════════════════════════════════════════════════════ -->
+<div id="user-page" class="page active">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:20px">
+      <div class="hero-text">
+        <h1>What would you like<br><span>to eat today?</span></h1>
+        <p>Fresh ingredients · Authentic recipes · Served with love</p>
+      </div>
+      <div class="search-bar" style="min-width:260px">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" class="search-input" placeholder="Search food items...">
+      </div>
+    </div>
+    <div class="table-selector">
+      <label>🪑 Select Table</label>
+      <select id="table-select" class="table-select">
+        <option value="">Choose Table</option>
+        <option value="T1">Table 1</option><option value="T2">Table 2</option><option value="T3">Table 3</option>
+        <option value="T4">Table 4</option><option value="T5">Table 5</option><option value="T6">Table 6</option>
+        <option value="T7">Table 7</option><option value="T8">Table 8</option><option value="T9">Table 9</option>
+        <option value="T10">Table 10</option><option value="T11">Table 11</option><option value="T12">Table 12</option>
+        <option value="TERRACE1">Terrace 1</option><option value="TERRACE2">Terrace 2</option>
+        <option value="PRIVATE">Private Room</option><option value="BAR">Bar Counter</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Category Pills -->
+  <div id="cat-pills" class="category-pills"></div>
+
+  <!-- Menu Sections -->
+  <div id="menu-sections" style="padding-bottom: 100px">
+    <!-- Skeleton loader -->
+    <div style="padding: 0 32px 32px">
+      <div style="display:flex;gap:16px;overflow:hidden">
+        ${[1,2,3,4].map(() => `
+          <div style="width:220px;flex-shrink:0">
+            <div class="skeleton" style="height:140px;border-radius:var(--radius-md)"></div>
+            <div class="skeleton" style="height:16px;margin-top:12px;width:70%"></div>
+            <div class="skeleton" style="height:12px;margin-top:8px;width:90%"></div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>
+
+  <!-- Billing Bar -->
+  <div id="billing-bar" class="billing-bar">
+    <div class="billing-bar-inner">
+      <div class="bill-summary">
+        <div class="bill-item-count" id="bill-count">0</div>
+        <span class="bill-label">items in cart</span>
+        <div style="height:24px;width:1px;background:var(--border-subtle)"></div>
+        <div>
+          <span class="bill-label">Total: </span>
+          <span class="bill-total" id="bill-total">₹0.00</span>
+        </div>
+      </div>
+      <div class="bill-actions">
+        <button class="btn btn-outline btn-sm" onclick="Cart.clear();UserModule.updateCardButtons()">🗑 Clear</button>
+        <button id="proceed-btn" class="btn btn-primary">Proceed to Bill →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dining Page Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <div class="brand-icon">🍽️</div>
+        <span class="brand-name">PlatePay</span>
+      </div>
+      <div class="footer-emails">
+        <a href="mailto:ipathan6363@gmail.com" class="footer-email">📧 ipathan6363@gmail.com</a>
+        <a href="mailto:yasminjamadar173@gmail.com" class="footer-email">📧 yasminjamadar173@gmail.com</a>
+      </div>
+      <div class="footer-social">
+        <a href="https://instagram.com" target="_blank" class="social-icon-btn" title="Instagram" aria-label="Instagram">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        </a>
+        <a href="https://x.com" target="_blank" class="social-icon-btn" title="X (Twitter)" aria-label="X">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.63 5.905-5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="https://facebook.com" target="_blank" class="social-icon-btn" title="Facebook" aria-label="Facebook">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+        <a href="https://youtube.com" target="_blank" class="social-icon-btn" title="YouTube" aria-label="YouTube">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+        <a href="#" onclick="showContactPage(); return false;" class="social-icon-btn contact-btn" title="Contact Us" aria-label="Contact">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span style="font-size:0.78rem;font-weight:600">Contact</span>
+        </a>
+      </div>
+      <div class="footer-copy" style="display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap">
+        <span>© 2026 PlatePay System. All rights reserved.</span>
+        <a href="#" onclick="openFeedbackModal(); return false;" style="color:var(--gold);font-weight:700;text-decoration:none">Feedback</a>
+      </div>
+
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 2: ADMIN MODULE
+══════════════════════════════════════════════════════════ -->
+<div id="admin-page" class="page">
+  <div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Overview</div>
+        <div class="sidebar-link active" data-section="dashboard"><span class="s-icon">📊</span> Dashboard</div>
+        <div class="sidebar-link" data-section="orders"><span class="s-icon">📋</span> Orders</div>
+      </div>
+      <div class="sidebar-section" style="margin-top:8px">
+        <div class="sidebar-label">Management</div>
+        <div class="sidebar-link" data-section="kitchen"><span class="s-icon">🍳</span> Kitchen Orders</div>
+        <div class="sidebar-link" data-section="menu"><span class="s-icon">🍽️</span> Menu Items</div>
+      </div>
+      <div style="margin-top:auto;padding:16px 20px 0">
+        <button class="btn btn-outline btn-sm btn-full" onclick="Auth.sessions['admin']=null; Pages.show('user-page'); showToast('Logged out','info')">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <div class="admin-content">
+
+      <!-- DASHBOARD -->
+      <div id="admin-dashboard" class="admin-section active">
+        <h2 class="section-title">Dashboard <span>Overview</span></h2>
+
+        <div class="stats-grid">
+          <div class="stat-card" data-icon="💵" title="Auto-computed from customer orders">
+            <div class="stat-label">Daily Revenue <span style="font-size:0.65rem;color:var(--text-muted);margin-left:4px">🔒 auto</span></div>
+            <div class="stat-value" id="admin-daily-rev">₹0.00</div>
+          </div>
+          <div class="stat-card" data-icon="📅" title="Auto-computed from customer orders">
+            <div class="stat-label">Weekly Revenue <span style="font-size:0.65rem;color:var(--text-muted);margin-left:4px">🔒 auto</span></div>
+            <div class="stat-value" id="admin-weekly-rev">₹0.00</div>
+          </div>
+          <div class="stat-card" data-icon="🗓" title="Auto-computed from customer orders">
+            <div class="stat-label">Monthly Revenue <span style="font-size:0.65rem;color:var(--text-muted);margin-left:4px">🔒 auto</span></div>
+            <div class="stat-value" id="admin-monthly-rev">₹0.00</div>
+          </div>
+          <div class="stat-card" data-icon="🧾">
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-value" id="admin-total-orders">0</div>
+          </div>
+          <div class="stat-card" data-icon="👥">
+            <div class="stat-label">Total Customers</div>
+            <div class="stat-value" id="admin-total-users">0</div>
+          </div>
+          <div class="stat-card" data-icon="⏳">
+            <div class="stat-label">Pending Orders</div>
+            <div class="stat-value" id="admin-pending-orders">0</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:24px">
+          <div class="card-header">
+            <h3 style="font-family:var(--font-display);color:var(--text-primary)">Quick Actions</h3>
+          </div>
+          <div class="card-body" style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="AdminModule.loadOrders(); document.querySelector('[data-section=orders]').click()">📋 View All Orders</button>
+            <button class="btn btn-outline" onclick="AdminModule.openAddItem(); document.querySelector('[data-section=menu]').click()">➕ Add Menu Item</button>
+            <button class="btn btn-outline" onclick="AdminModule.loadDashboard()">🔄 Refresh Stats</button>
+            <button class="btn btn-outline" onclick="document.querySelector('[data-section=kitchen]').click()">🍳 Kitchen Orders</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div id="admin-orders" class="admin-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+          <h2 class="section-title" style="margin:0">All <span>Orders</span></h2>
+          <button class="btn btn-outline btn-sm" onclick="AdminModule.loadOrders()">🔄 Refresh</button>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>#ID</th><th>Customer</th><th>Phone</th><th>Table</th><th>Total</th><th>Payment</th><th>Source</th><th>Status</th><th>Action</th>
+            </tr></thead>
+            <tbody id="orders-tbody">
+              <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">Loading orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MENU MANAGEMENT -->
+      <div id="admin-menu" class="admin-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+          <h2 class="section-title" style="margin:0">Menu <span>Management</span></h2>
+          <button class="btn btn-primary" onclick="AdminModule.openAddItem()">➕ Add Item</button>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Type</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="menu-tbody">
+              <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted)">Loading menu...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+      <!-- KITCHEN ORDERS -->
+      <div id="admin-kitchen" class="admin-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+          <h2 class="section-title" style="margin:0">Kitchen <span>Orders</span></h2>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div style="width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse-gold 2s infinite"></div>
+              <span style="font-size:0.8rem;color:var(--text-muted)">Live</span>
+            </div>
+            <span class="badge badge-gold"><span id="admin-kitchen-count">0</span> active</span>
+            <button class="btn btn-outline btn-sm" onclick="AdminModule.loadKitchenOrders()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <!-- Status Filter Tabs -->
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+          <button class="kitchen-tab active" data-filter="all" onclick="AdminModule.filterKitchen('all',this)">
+            🍽️ All <span id="kitchen-tab-all" class="badge badge-muted" style="margin-left:4px">0</span>
+          </button>
+          <button class="kitchen-tab" data-filter="pending" onclick="AdminModule.filterKitchen('pending',this)">
+            ⏳ Pending <span id="kitchen-tab-pending" class="badge badge-gold" style="margin-left:4px">0</span>
+          </button>
+          <button class="kitchen-tab" data-filter="confirmed" onclick="AdminModule.filterKitchen('confirmed',this)">
+            ✅ Confirmed <span id="kitchen-tab-confirmed" class="badge badge-blue" style="margin-left:4px">0</span>
+          </button>
+          <button class="kitchen-tab" data-filter="preparing" onclick="AdminModule.filterKitchen('preparing',this)">
+            🍳 Preparing <span id="kitchen-tab-preparing" class="badge badge-orange" style="margin-left:4px">0</span>
+          </button>
+          <button class="kitchen-tab" data-filter="ready" onclick="AdminModule.filterKitchen('ready',this)">
+            🚀 Ready <span id="kitchen-tab-ready" class="badge badge-green" style="margin-left:4px">0</span>
+          </button>
+        </div>
+
+        <!-- Status Legend -->
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;padding:10px 16px;background:var(--bg-surface);border-radius:var(--radius-sm);border:1px solid var(--border-subtle)">
+          <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;margin-right:4px">STATUS:</span>
+          <span class="badge badge-gold">● Pending</span>
+          <span class="badge badge-blue">● Confirmed</span>
+          <span class="badge badge-orange">● Preparing</span>
+          <span class="badge badge-green">● Ready</span>
+        </div>
+
+        <!-- Orders Grid -->
+        <div id="admin-kitchen-orders" class="kitchen-grid">
+          <div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">⏳</div><p>Loading kitchen orders...</p></div>
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </div><!-- /admin-layout -->
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 3: CASHIER MODULE
+══════════════════════════════════════════════════════════ -->
+<div id="cashier-page" class="page">
+  <!-- Revenue Summary Bar (read-only, auto-computed from orders) -->
+  <div style="background:var(--bg-card);border-bottom:1px solid var(--border-subtle);padding:14px 28px;display:flex;gap:32px;align-items:center;flex-wrap:wrap">
+    <span style="font-size:0.8rem;color:var(--text-muted);font-weight:600;letter-spacing:0.5px">REVENUE 🔒</span>
+    <div style="display:flex;gap:24px;flex-wrap:wrap">
+      <div><div style="font-size:0.7rem;color:var(--text-muted)">Today</div><div style="font-weight:700;color:var(--gold);font-size:1rem" id="c-daily">₹0.00</div></div>
+      <div><div style="font-size:0.7rem;color:var(--text-muted)">This Week</div><div style="font-weight:700;color:var(--gold);font-size:1rem" id="c-weekly">₹0.00</div></div>
+      <div><div style="font-size:0.7rem;color:var(--text-muted)">This Month</div><div style="font-weight:700;color:var(--gold);font-size:1rem" id="c-monthly">₹0.00</div></div>
+    </div>
+    <span style="font-size:0.68rem;color:var(--text-muted);margin-left:auto">Auto-computed from all orders · Read-only</span>
+  </div>
+  <div class="cashier-layout">
+
+    <!-- Left: Menu -->
+    <div class="cashier-menu">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <h2 class="section-title" style="margin:0">Quick <span>Order</span></h2>
+      </div>
+      <div id="cashier-menu-items">
+        <div class="empty-state"><div class="empty-icon">⏳</div><p>Loading menu...</p></div>
+      </div>
+    </div>
+
+    <!-- Right: Bill -->
+    <div class="cashier-bill">
+      <h3 style="font-family:var(--font-display);font-size:1.2rem;color:var(--text-primary);margin-bottom:16px">Current Bill</h3>
+
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <select id="cashier-table" class="form-control" style="flex:1">
+          <option value="Walk-in">Walk-in</option>
+          <option value="T1">Table 1</option><option value="T2">Table 2</option><option value="T3">Table 3</option>
+          <option value="T4">Table 4</option><option value="T5">Table 5</option><option value="T6">Table 6</option>
+          <option value="T7">Table 7</option><option value="T8">Table 8</option><option value="T9">Table 9</option>
+          <option value="T10">Table 10</option>
+        </select>
+      </div>
+
+      <div class="bill-items-list" id="cashier-bill-items">
+        <div class="empty-state" style="padding:30px 0"><div class="empty-icon">🛒</div><p>Click items to add</p></div>
+      </div>
+
+      <div class="bill-totals">
+        <div class="bill-total-row"><span>Subtotal</span><span id="c-subtotal">₹0.00</span></div>
+        <div class="bill-total-row"><span>GST (5%)</span><span id="c-tax">₹0.00</span></div>
+        <div class="bill-total-row grand"><span>TOTAL</span><span id="c-total">₹0.00</span></div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="form-label">Payment Method</div>
+        <div class="payment-methods" style="margin-bottom:16px">
+          <button class="pay-method-btn selected" data-method="cash"><span class="pm-icon">💵</span>Cash</button>
+          <button class="pay-method-btn" data-method="card"><span class="pm-icon">💳</span>Card</button>
+          <button class="pay-method-btn" data-method="upi"><span class="pm-icon">📱</span>UPI</button>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="CashierModule.openPayConfirm()">Generate Bill 🧾</button>
+        <button class="btn btn-outline btn-full" style="margin-top:8px" onclick="CashierModule.cart={};CashierModule.renderBill()">🗑 Clear Bill</button>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════════════════════ -->
+
+<!-- User Login & Payment Modal -->
+<div id="user-login-modal" class="modal-overlay">
+  <div class="modal" style="max-width:560px">
+
+    <div class="modal-header">
+      <h2 class="modal-title">Complete Your Order</h2>
+      <button class="modal-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Your Name *</label>
+          <input type="text" id="ul-name" class="form-control" placeholder="Enter your name">
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Phone Number *</label>
+          <input type="tel" id="ul-phone" class="form-control" placeholder="10-digit number" maxlength="10">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Payment Method *</label>
+        <div class="payment-methods">
+          <button class="pay-method-btn" data-method="cash"><span class="pm-icon">💵</span>Cash</button>
+          <button class="pay-method-btn" data-method="card"><span class="pm-icon">💳</span>Card</button>
+          <button class="pay-method-btn" data-method="upi"><span class="pm-icon">📲</span>GPay/PhonePe</button>
+          <button class="pay-method-btn" data-method="upi"><span class="pm-icon">🏦</span>PayTM</button>
+        </div>
+      </div>
+
+      <!-- UPI Scanner Box — Real QR Code with live payment status -->
+      <div id="upi-box" style="display:none">
+        <div class="upi-scanner-box" style="text-align:center;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius);padding:20px;margin-bottom:12px">
+
+          <!-- Payment status banner -->
+          <div id="upi-status-banner" style="display:none;padding:10px 16px;border-radius:8px;margin-bottom:12px;font-size:0.85rem;font-weight:600"></div>
+
+          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px">📲 Scan &amp; Pay with any UPI app</p>
+
+          <!-- Real QR Code via Google Charts — encodes UPI deep-link -->
+          <div style="display:inline-block;background:#fff;padding:10px;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,0.15)">
+            <img id="upi-qr-img"
+              src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi%3A%2F%2Fpay%3Fpa%3D6362597442%40axl%26pn%3DPlatePay%2520System%26cu%3DINR"
+              alt="UPI QR Code"
+              width="180" height="180"
+              style="display:block;border-radius:6px"
+              onerror="this.src='https://chart.googleapis.com/chart?chs=180x180&cht=qr&chl=upi%3A%2F%2Fpay%3Fpa%3D6362597442%40axl%26pn%3DPlatePay%2520System%26cu%3DINR&choe=UTF-8'"
+            />
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="upi-id" style="font-size:1rem;font-weight:700;color:var(--gold);letter-spacing:0.5px">📱 6362597442@axl</div>
+            <p style="font-size:0.72rem;color:var(--text-muted);margin-top:4px">Google Pay · PhonePe · Paytm · BHIM · Any UPI app</p>
+          </div>
+
+          <!-- Copy UPI ID button -->
+          <button onclick="navigator.clipboard.writeText('6362597442@axl').then(()=>showToast('UPI ID copied!','success',1500))"
+            style="margin-top:10px;padding:6px 16px;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:20px;cursor:pointer;font-size:0.75rem;transition:var(--transition)"
+            onmouseover="this.style.background='var(--gold)';this.style.color='#000'"
+            onmouseout="this.style.background='transparent';this.style.color='var(--gold)'">
+            📋 Copy UPI ID
+          </button>
+
+          <!-- Payment verification status -->
+          <div style="margin-top:14px;padding:10px;background:rgba(255,193,7,0.08);border-radius:8px;border:1px dashed rgba(255,193,7,0.3)">
+            <div id="upi-verify-status" style="font-size:0.78rem;color:var(--text-muted)">
+              ⏳ Waiting for payment confirmation...
+            </div>
+            <div style="margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px">
+              <button id="upi-paid-btn" onclick="UPIPayment.markPaid()"
+                style="padding:6px 18px;background:var(--green,#22c55e);color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:0.78rem;font-weight:600">
+                ✅ I have paid
+              </button>
+              <span style="font-size:0.7rem;color:var(--text-muted)">or wait for auto-detect</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700;letter-spacing:0.4px;margin-bottom:8px">
+          AMOUNT TO PAY
+        </div>
+        <div id="user-amount-to-pay" style="font-size:1.6rem;font-weight:900;color:var(--gold);margin-top:6px">₹0.00</div>
+      </div>
+
+
+      <button id="confirm-order-btn" class="btn btn-primary btn-full btn-lg" style="margin-top:20px" onclick="UserModule.submitUserLogin()">
+        Confirm &amp; View Receipt 🧾
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Cashier Pay Confirmation Modal -->
+<div id="cashier-pay-modal" class="modal-overlay">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <h2 class="modal-title">Confirm Payment</h2>
+      <button class="modal-close" onclick="document.getElementById('cashier-pay-modal').classList.remove('open')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:rgba(255,193,7,0.08);border:1px solid rgba(255,193,7,0.25);border-radius:12px;padding:14px 16px;margin-bottom:14px">
+        <div style="font-size:0.8rem;color:var(--text-muted);font-weight:600;letter-spacing:0.4px">TOTAL AMOUNT</div>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--gold);margin-top:6px" id="cashier-pay-total">₹0.00</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:6px">GST included (5%)</div>
+      </div>
+
+      <div class="bill-total-row grand" style="display:flex;justify-content:space-between;margin-top:0">
+        <span style="color:var(--text-muted);font-weight:700">Payment Method</span>
+        <span id="cashier-pay-method" style="font-weight:800;color:var(--text-primary)">—</span>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn btn-primary btn-full" onclick="CashierModule.confirmPay()">Pay Now ✅</button>
+        <button class="btn btn-outline btn-full" onclick="document.getElementById('cashier-pay-modal').classList.remove('open')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Receipt Modal -->
+<div id="receipt-modal" class="modal-overlay">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <h2 class="modal-title">🎉 Order Confirmed!</h2>
+      <button class="modal-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="receipt-content"></div>
+      <div style="display:flex;gap:10px;margin-top:20px">
+        <button class="btn btn-primary btn-full" onclick="UserModule.printReceipt()">🖨 Print Receipt</button>
+        <button class="btn btn-outline btn-full" onclick="document.getElementById('receipt-modal').classList.remove('open')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Login Modal -->
+<div id="admin-login-modal" class="modal-overlay">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h2 class="modal-title">⚙️ Admin Login</h2>
+      <button class="modal-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="admin-username" class="form-control" placeholder="admin" value="admin">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="admin-password" class="form-control" placeholder="admin123" value="admin123">
+      </div>
+      <div style="background:var(--bg-surface);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:0.78rem;color:var(--text-muted)">
+        Demo: username <strong style="color:var(--gold)">admin</strong> / password <strong style="color:var(--gold)">admin123</strong>
+      </div>
+      <button id="admin-login-btn" class="btn btn-primary btn-full btn-lg" onclick="submitAdminLogin()">Login →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cashier Login Modal -->
+<div id="cashier-login-modal" class="modal-overlay">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h2 class="modal-title">💰 Cashier Login</h2>
+      <button class="modal-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="cashier-username" class="form-control" placeholder="cashier" value="cashier">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="cashier-password" class="form-control" placeholder="cashier123" value="cashier123">
+      </div>
+      <div style="background:var(--bg-surface);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:0.78rem;color:var(--text-muted)">
+        Demo: username <strong style="color:var(--gold)">cashier</strong> / password <strong style="color:var(--gold)">cashier123</strong>
+      </div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="submitCashierLogin()">Login →</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Admin: Add/Edit Menu Item Modal -->
+<div id="menu-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="menu-modal-title">Add New Item</h2>
+      <button class="modal-close">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-item-id">
+      <form id="menu-form" onsubmit="event.preventDefault(); AdminModule.saveItem()">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label class="form-label">Item Name *</label>
+            <input type="text" id="item-name" class="form-control" placeholder="e.g. Butter Chicken" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select id="item-category" class="form-control" required>
+              <option value="">Select Category</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label class="form-label">Price (₹) *</label>
+            <input type="number" id="item-price" class="form-control" placeholder="0.00" step="0.01" min="0" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select id="item-veg" class="form-control">
+              <option value="1">🟢 Vegetarian</option>
+              <option value="0">🔴 Non-Vegetarian</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <input type="text" id="item-desc" class="form-control" placeholder="Brief description of the dish">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Food Image</label>
+          <div class="image-upload-area" id="image-upload-area">
+            <div id="image-preview-wrap" style="display:none;margin-bottom:10px">
+              <img id="image-preview" src="" alt="Preview" style="max-width:100%;max-height:140px;border-radius:8px;object-fit:cover">
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">
+                📁 Upload Photo
+                <input type="file" id="item-image-file" accept="image/*" style="display:none" onchange="handleImageUpload(this)">
+              </label>
+              <span style="color:var(--text-muted);font-size:0.78rem">or</span>
+              <input type="url" id="item-image" class="form-control" placeholder="Paste image URL..." style="flex:1;min-width:160px">
+            </div>
+            <div id="upload-status" style="font-size:0.75rem;color:var(--text-muted);margin-top:6px"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button type="submit" class="btn btn-primary btn-full">Save Item</button>
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('menu-modal').classList.remove('open')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- Contact Page Modal -->
+<div id="contact-modal" class="modal-overlay">
+  <div class="modal" style="max-width:560px">
+
+    <div class="modal-header">
+      <h2 class="modal-title">📬 Contact Us</h2>
+      <button class="modal-close" onclick="document.getElementById('contact-modal').classList.remove('open')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="contact-info-cards">
+        <div class="contact-card">
+          <div class="contact-card-icon">📍</div>
+          <div>
+            <div class="contact-card-label">Location</div>
+            <div class="contact-card-value">PlatePay Restaurant<br>123 Food Street, Bengaluru, Karnataka 560001</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">📞</div>
+          <div>
+            <div class="contact-card-label">Phone</div>
+            <div class="contact-card-value"><a href="tel:+916362597442" style="color:var(--gold)">+91 6362 597 442</a></div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">📧</div>
+          <div>
+            <div class="contact-card-label">Email</div>
+            <div class="contact-card-value">
+              <a href="mailto:ipathan6363@gmail.com" style="color:var(--gold)">ipathan6363@gmail.com</a><br>
+              <a href="mailto:yasminjamadar173@gmail.com" style="color:var(--gold)">yasminjamadar173@gmail.com</a>
+            </div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">⏰</div>
+          <div>
+            <div class="contact-card-label">Opening Hours</div>
+            <div class="contact-card-value">Mon – Sun: 10:00 AM – 11:00 PM</div>
+          </div>
+        </div>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border-subtle);margin:20px 0">
+      <h3 style="font-family:var(--font-display);font-size:1rem;color:var(--text-primary);margin-bottom:14px">Send us a Message</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Your Name</label>
+          <input type="text" id="contact-name" class="form-control" placeholder="Your name">
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Phone / Email</label>
+          <input type="text" id="contact-email" class="form-control" placeholder="Phone or email">
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:12px">
+        <label class="form-label">Message</label>
+        <textarea id="contact-message" class="form-control" rows="3" placeholder="Write your message here..." style="resize:vertical"></textarea>
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:14px" onclick="submitContactForm()">Send Message ✉️</button>
+      <div class="footer-social" style="justify-content:center;margin-top:18px;gap:14px">
+        <a href="https://instagram.com" target="_blank" class="social-icon-btn" title="Instagram">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        </a>
+        <a href="https://x.com" target="_blank" class="social-icon-btn" title="X">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.63 5.905-5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="https://facebook.com" target="_blank" class="social-icon-btn" title="Facebook">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+        <a href="https://youtube.com" target="_blank" class="social-icon-btn" title="YouTube">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Feedback Modal -->
+<div id="feedback-modal" class="modal-overlay">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <h2 class="modal-title">⭐ Your Feedback</h2>
+      <button class="modal-close" onclick="document.getElementById('feedback-modal').classList.remove('open')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:14px;color:var(--text-muted);font-size:0.9rem">
+        Rate your experience (1 to 5 stars)
+      </div>
+
+      <div class="feedback-stars" id="feedback-stars" role="radiogroup" aria-label="Rate experience">
+        <button type="button" class="star-btn" data-value="1" onclick="Feedback.setRating(1)" aria-label="1 star" title="1 star">☆</button>
+        <button type="button" class="star-btn" data-value="2" onclick="Feedback.setRating(2)" aria-label="2 star" title="2 star">☆</button>
+        <button type="button" class="star-btn" data-value="3" onclick="Feedback.setRating(3)" aria-label="3 star" title="3 star">☆</button>
+        <button type="button" class="star-btn" data-value="4" onclick="Feedback.setRating(4)" aria-label="4 star" title="4 star">☆</button>
+        <button type="button" class="star-btn" data-value="5" onclick="Feedback.setRating(5)" aria-label="5 star" title="5 star">☆</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="form-group" style="margin:0">
+          <label class="form-label" style="margin-bottom:8px">Comment (optional)</label>
+          <textarea id="feedback-comment" class="form-control" rows="3" placeholder="Tell us what we can improve..." style="resize:vertical"></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn btn-primary btn-full" onclick="submitFeedback()">Submit Feedback ✅</button>
+      </div>
+      <div style="margin-top:10px;font-size:0.78rem;color:var(--text-muted);text-align:center">
+        Selected rating: <span id="feedback-selected-text" style="color:var(--gold);font-weight:800">—</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Staff Access Dropdown -->
+<div id="staff-dropdown" style="display:none;position:fixed;top:70px;right:20px;z-index:9999;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius);box-shadow:0 8px 32px rgba(0,0,0,0.3);min-width:180px;overflow:hidden">
+  <div style="padding:10px 16px;font-size:0.75rem;color:var(--text-muted);font-weight:600;border-bottom:1px solid var(--border-subtle);letter-spacing:0.5px">STAFF ACCESS</div>
+  <button onclick="closeStaffDropdown();document.querySelector('.nav-btn[data-page=cashier-page]').click()" style="width:100%;padding:12px 16px;background:transparent;border:none;color:var(--text-primary);cursor:pointer;text-align:left;font-size:0.9rem;transition:var(--transition)" onmouseover="this.style.background='var(--bg-surface)'" onmouseout="this.style.background='transparent'">💰 Cashier Login</button>
+  <button onclick="closeStaffDropdown();document.querySelector('.nav-btn[data-page=admin-page]').click()" style="width:100%;padding:12px 16px;background:transparent;border:none;color:var(--text-primary);cursor:pointer;text-align:left;font-size:0.9rem;transition:var(--transition)" onmouseover="this.style.background='var(--bg-surface)'" onmouseout="this.style.background='transparent'">⚙️ Admin Login</button>
+</div>
+
+<!-- Scripts -->
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/app.js"></script>
+

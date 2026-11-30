@@ -1,0 +1,1 @@
+User flow sequencing pending: implement receipt preview modal + payment confirm modal; modify UserModule to call API.placeOrder only after payment confirmation.
